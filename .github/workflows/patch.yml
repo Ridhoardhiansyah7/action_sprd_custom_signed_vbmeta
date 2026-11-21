@@ -32,13 +32,14 @@ jobs:
       - name: Compile source
         run: |
           # Compile patcher tools
-          gcc "${{ github.workspace }}/src/uboot_patcher.c" -o "${{ github.workspace }}/uboot_patcher"
+          gcc "${{ github.workspace }}/src/uboot_patcher.c" -o "${{ github.workspace }}/uboot_patcher" -lm
 
           # Compile gen sign vbmeta script
-          gcc "${{ github.workspace }}/src/tools/sign_vbmeta/main.c" -o "${{ github.workspace }}/generate_sign_script_for_vbmeta"
+          gcc "${{ github.workspace }}/src/tools/sign_vbmeta/main.c" -o "${{ github.workspace }}/generate_sign_script_for_vbmeta" -lm
 
           # Compile bypass tools
-          gcc "${{ github.workspace }}/src/tools/Patch-Pre-Verification/bsp_sign_fxxker_for_uboot.c" -o "${{ github.workspace }}/bsp_sign_fxxker_for_uboot"
+          gcc "${{ github.workspace }}/src/tools/Patch-Pre-Verification/bsp_sign_fxxker_for_uboot.c" -o "${{ github.workspace }}/bsp_sign_fxxker_for_uboot" -lm
+
 
       - name: Run patch UBoot
         run: |
