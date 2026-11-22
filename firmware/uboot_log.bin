@@ -1,0 +1,355 @@
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           [00000682] 
+
+U-Boot 2015.07-gdce8a73 (Jun 12 2022 - 19:37:58 +0800)sharkl3
+
+[00000682] i2c0, sprd_i2c_init() freq=100000
+[00000682] 1 GiB
+[00000780] 		regu_ldo 000000009f0a8e20 (vddsim2) 2800 = 1200 +1600mv (trim=160 step=10000uv)
+[00000796] last shutdown flag ANA_REG_GLB_POR_OFF_FLAG:0x20
+[00000804] [LED] init led]sprd_sdhci_init: host version: 4
+[00000841] csd register(128 bit): d04f0132 8f5903ff ffffffef 8a400000 
+[00000896] mmc_init: 0, time 85
+[00000900]  (eMMC)i2c0, sprd_i2c_init() freq=100000
+[00000908] serial
+[00000909] serial
+[00000910] serial
+[00000914] i2c4, sprd_i2c_init() freq=100000
+[00000917] i2c4, sprd_i2c_init() freq=100000
+[00001240] i2c4, sprd_i2c_init() freq=100000
+[00001243] bq2560x_read_reg reg=0xb, value=0x14
+[00001250] bq2560x_read_reg reg=0x3, value=0x22
+[00001257] bq2560x_read_reg reg=0x3, value=0x52
+[00001260] bq2560x_set_prechg Reg[03] = 0x52
+[00001267] bq2560x_read_reg reg=0x0, value=0x17
+[00001274] bq2560x_read_reg reg=0x2, value=0xa2
+[00001281] bq2560x_read_reg reg=0x0, value=0xa
+[00001288] bq2560x_read_reg reg=0x0, value=0xa
+[00001291] bq2560x_set_REG00_ENHIZ Reg[00] = 0x00
+[00001295] bq2560x_read_reg reg=0x1, value=0x1a
+[00001302] bq2560x_read_reg reg=0x1, value=0x1a
+[00001305] bq2560x_set_CHG_CONFIGenable Reg[01] = 0x00
+[00001309] eica status bat200
+[00001314] eica status bat200
+[00001316] [gpio keys] init!
+[00001317] 
+time is 2026.11.20_20:59:26
+
+[00001322] Hit any key to stop autoboot:  0 Error!cdt_table_analysis(): read partition cdt start
+[00001355] ANDROID: Booting slot_a
+[00001363] is_bat_low vbat_vol:3748,comp_vbat:3400
+[00001367] check_reboot_mode:get raw rst_mode is 0 and sysdump_flag is 0
+[00001372] hw watchdog int raw status 0x0
+[00001375] is_7s_reset 0x0, systemdump 0x0
+[00001378] (sprd_dump): (write_sysdump_before_boot): Check dump info ......
+[00001392] (sprd_dump): (show_check_enable_status_result): ------------------	show_check_enable_status_result 	------------------ .
+[00001403] (sprd_dump): (show_check_enable_status_result): full_dump_enable : 0 .
+[00001409] (sprd_dump): (show_check_enable_status_result): mini_dump_enable : 1 .
+[00001415] (sprd_dump): (show_check_enable_status_result): full_dump_allow  : 0 .
+[00001421] (sprd_dump): (show_check_enable_status_result): mini_dump_allow  : 0 .
+[00001427] (sprd_dump): (show_check_enable_status_result): reset_mode       : (0)-(undefind mode) .
+[00001444] (sprd_dump): (write_sysdump_before_boot): is_partition_ok : 1 , mini_dump_allow : 0 .  !!!
+[00001452] (sprd_dump): (write_sysdump_before_boot): NO need minidump !!!
+[00001457] (sprd_dump): (write_sysdump_before_boot): is_partition_ok : 1 , full_dump_allow : 0 .  !!!
+[00001465] (sprd_dump): (write_sysdump_before_boot): NO need full  dump memory !!!
+[00016523] usb calibrate configuration timeout,16523,1522,15000
+[00016530] lcd start init time:16530ms
+[00016533] [sprdfb][of_parse_panel] panel: lcd_jd9365t_ctc_mipi_hd
+[00016538] [sprdfb][dsi_power_domain] dsi power on
+[00016541] [sprdfb][dsi_glb_enable] dsi global enable
+[00016545] [sprdfb][mipi_dsi_init] escape clk div = 5
+[00016549] [sprdfb][sprd_dsi_resume] dsi init OK
+[00016552] [sprdfb][mipi_dphy_configure] lanes : 4
+[00016556] [sprdfb][mipi_dphy_configure] freq : 691000
+[00016560] [sprdfb][sprd_dphy_resume] dphy init OK
+[00016729] [sprdfb][panel_readid] reg items:1, cmd:0xda, val_en:1 >> R:0x21, D:0x72; 
+[00016736] [sprdfb][panel_readid] Error: Read ID register data error: [0]=0x21, [1]=0x00, [2]=0x00, [3]=0x00
+[00016744] 
+[00016744] [sprdfb][panel_readid] Error: The realy ID register value number 1 is outof dts config 1 !
+[00016757] [sprdfb][sprd_dphy_suspend] dphy uninit OK
+[00016761] [sprdfb][dsi_glb_disable] dsi global disable
+[00016765] [sprdfb][dsi_power_domain] dsi power off
+[00016769] [sprdfb][sprd_dsi_suspend] dsi uninit OK
+[00016772] [sprdfb][sprd_panel_probe] Try to attach panel 0x9365 failed, try next...
+[00016779] [sprdfb][of_parse_panel] panel: lcd_ft8006s_boe_mipi_hd
+[00016784] [sprdfb][dsi_power_domain] dsi power on
+[00016787] [sprdfb][dsi_glb_enable] dsi global enable
+[00016791] [sprdfb][mipi_dsi_init] escape clk div = 5
+[00016795] [sprdfb][sprd_dsi_resume] dsi init OK
+[00016798] [sprdfb][mipi_dphy_configure] lanes : 4
+[00016802] [sprdfb][mipi_dphy_configure] freq : 660000
+[00016806] [sprdfb][sprd_dphy_resume] dphy init OK
+[00016903] [sprdfb][panel_readid] reg items:1, cmd:0xda, val_en:1 >> R:0x21, D:0x21; [sprdfb][panel_readid] Read ID register data: [0]=0x21, [1]=0x00, [2]=0x00, [3]=0x00
+[00016916] 
+[00016917] [sprdfb][panel_readid] Set Dual Output LCD Bias Power!
+[00016921] i2c4, sprd_i2c_init() freq=400000
+[00016987] [sprdfb][panel_readid] LCD Read Id Success!!!
+[00016991] [sprdfb][of_parse_initdata] Use dcs write
+[00016994] [sprdfb][sprd_panel_probe] attach panel 0x8311 success
+[00016999] [sprdfb][dump_panel_info] ----Success attached lcd name:lcd_ft8006s_boe_mipi_hd, id: 0x8311-----
+[00017008] [sprdfb][dump_panel_info] lcd: type:2, bpp:24, width:720, height:1600 
+[00017014] [sprdfb][dump_panel_info] lcd: gpio_reset: 50 
+[00017018] [sprdfb][dump_panel_info] gpio_avdd: 4,  gpio_avee: 5 
+[00017023] [sprdfb][dump_panel_info] ========sprd,reset-on-sequence ======== 
+[00017029] [sprdfb][dump_panel_info] lcd: index:0, level: 1, delay: 5 
+[00017034] [sprdfb][dump_panel_info] lcd: index:1, level: 0, delay: 5 
+[00017039] [sprdfb][dump_panel_info] lcd: index:2, level: 1, delay: 40 
+[00017045] [sprdfb][dump_panel_info] ========sprd,reset-off-sequence ======== 
+[00017051] [sprdfb][dump_panel_info] lcd: index:0, level: 1, delay: 5 
+[00017056] [sprdfb][dump_panel_info] ===========Bias Power I2C Config============ 
+[00017062] [sprdfb][dump_panel_info] Bus Number:4, addr: 0x3e, speed:400000 
+[00017068] [sprdfb][dump_panel_info] Reg[0x00] = 0x14; 
+[00017072] [sprdfb][dump_panel_info] Reg[0x01] = 0x14; 
+[00017076] [sprdfb][dump_panel_info] Reg[0x03] = 0x33; 
+[00017080] [sprdfb][dump_panel_info] Reg[0xff] = 0x80; 
+[00017084] [sprdfb][dump_panel_info] ---------------------------------------
+[00017222] [sprdfb][panel_init] Download Panel Init Data Success!
+[00017227] [sprdfb][dispc_clk_init] DPU_CORE_CLK = 384000000
+[00017231] [sprdfb][dispc_clk_init] DPI_CLK_SRC = 192000000
+[00017235] [sprdfb][dispc_clk_update] the actual dpi_clk = 96000000
+[00017240] [sprdfb][dpu_run] dpu run
+[00017243] [sprdfb][sprd_dispc_resume] dispc init OK
+[00017248] bmp_size = 3464192.
+[00017250] [sprdfb][get_bmp_base_from_dt] Failed to find heap@9 sub node
+[00017255] [sprdfb][logo_mem_init] can not found bmp_reserved node in dts, use malloc instead
+[00017263] [sprdfb][logo_mem_init] splashimage addr is 0x000000009f8f5920, fb size is 0x34dc00
+[00017270] logo memory init success.
+[00017308] temp_bmp->header.bit_count :8.
+[00017360] [sprdfb][lcd_enable] start flip
+[00017373] [sprdfb][set_backlight] lcd cabc backlight brightness==81
+[00017378] uboot consume time:16623ms, lcd init consume:848ms, backlight on time:17378ms 
+[00017385] enter boot mode 6
+[00017800] check_secboot_enable: t_lcs:5
+[00017802] cdt_table: check_secboot_enable ret:5sprd_get_vboot_key(): load_buf is 0x000000009efffe00.
+[00017811] sprd_get_vboot_key(): sechdr_offset is 0xcdb60.
+[00017815] sprd_get_vboot_key(): sechdr_addr is 0x000000009f0cd960.
+[00017820] sprd_get_vboot_key(): sechdr_addr: 000000009f0cd960. cert_addr: 000000009f0cd9c0. 
+[00017827] sprd_get_vboot_key(): sechdr_offset is 0xcdb60, sechdr_addr->cert_offset is 0xcdbc0.
+[00017834] cert_key
+[00017835] dumpHex:32 bytes
+[00017837] 0c382136f01e2f9469d63b359d88cb36
+[00017840] d52b7cfbd774936e6d80af88d0e3ed31
+[00017843] 
+[00017911] sprd_get_all_imgversion: ab_slot_flag is 0 
+[00017921] read  successed
+[00017925] sprd_get_all_imgversion: rpmb read blk 16382 successful 
+[00017930] invalid sprd imgversion magic 0 exp a50000a5 
+[00019115] avb_slot_verify.c:1402: DEBUG: avb_slot_verify() out_data is NULL
+[00019121] avb_slot_verify.c:1438: DEBUG: avb_slot_verify() alloc slot_data success!
+[00019127] avb_slot_verify.c:1462: DEBUG: avb_slot_verify() start load and verify vbmeta image
+[00019134] avb_slot_verify.c:693: DEBUG: Loading vbmeta struct from partition 'vbmeta_a'.
+[00019158] allow_verification_error is 1
+[00019161] avb_vbmeta_image.c:207: ERROR: Hash does not match!
+[00019165] avb_vbmeta_image_verify() return 4
+[00019169] avb_slot_verify.c:760: ERROR: vbmeta_a: Error verifying vbmeta image: HASH_MISMATCH
+[00019176] avb verify vbmeta image failed, but we allow these AVB ERROR
+[00019181] avb verify vbmeta image Byteswap the header.
+[00019185] avb verify vbmeta image Check rollback index.
+[00019189] avb verify vbmeta image Now go through all descriptors.
+[00019208] avb_slot_verify.c:688: DEBUG: Loading vbmeta struct in footer from partition 'l_modem_a'.
+[00019233] allow_verification_error is 1
+[00019241] avb_vbmeta_image_verify() return 0
+[00019244] avb verify vbmeta image Byteswap the header.
+[00019248] avb verify vbmeta image Check rollback index.
+[00019252] avb verify vbmeta image Now go through all descriptors.
+[00019257] avb_slot_verify.c:1236: DEBUG: load_and_verify_vbmeta() process success.
+[00019264] avb_slot_verify.c:1239: DEBUG: load_and_verify_vbmeta() goto out.
+[00019284] avb_slot_verify.c:688: DEBUG: Loading vbmeta struct in footer from partition 'l_ldsp_a'.
+[00019309] allow_verification_error is 1
+[00019316] avb_vbmeta_image_verify() return 0
+[00019319] avb verify vbmeta image Byteswap the header.
+[00019323] avb verify vbmeta image Check rollback index.
+[00019328] avb verify vbmeta image Now go through all descriptors.
+[00019332] avb_slot_verify.c:1236: DEBUG: load_and_verify_vbmeta() process success.
+[00019339] avb_slot_verify.c:1239: DEBUG: load_and_verify_vbmeta() goto out.
+[00019359] avb_slot_verify.c:688: DEBUG: Loading vbmeta struct in footer from partition 'l_gdsp_a'.
+[00019384] allow_verification_error is 1
+[00019391] avb_vbmeta_image_verify() return 0
+[00019394] avb verify vbmeta image Byteswap the header.
+[00019398] avb verify vbmeta image Check rollback index.
+[00019402] avb verify vbmeta image Now go through all descriptors.
+[00019407] avb_slot_verify.c:1236: DEBUG: load_and_verify_vbmeta() process success.
+[00019414] avb_slot_verify.c:1239: DEBUG: load_and_verify_vbmeta() goto out.
+[00019434] avb_slot_verify.c:688: DEBUG: Loading vbmeta struct in footer from partition 'pm_sys_a'.
+[00019458] allow_verification_error is 1
+[00019466] avb_vbmeta_image_verify() return 0
+[00019469] avb verify vbmeta image Byteswap the header.
+[00019473] avb verify vbmeta image Check rollback index.
+[00019477] avb verify vbmeta image Now go through all descriptors.
+[00019482] avb_slot_verify.c:1236: DEBUG: load_and_verify_vbmeta() process success.
+[00019489] avb_slot_verify.c:1239: DEBUG: load_and_verify_vbmeta() goto out.
+[00019494] avb_slot_verify.c:1236: DEBUG: load_and_verify_vbmeta() process success.
+[00019501] avb_slot_verify.c:1239: DEBUG: load_and_verify_vbmeta() goto out.
+[00019507] avb_slot_verify.c:1582: DEBUG: avb_slot_verify() save slot_data to *out_data 
+[00019514] avb_slot_verify.c:1600: DEBUG: avb_slot_verify() avb slot verify OK!
+[00019520] g_sprd_vboot_cmdline is androidboot.vbmeta.device=PARTUUID=1.0 androidboot.vbmeta.avb_version=1.1 androidboot.vbmeta.device_state=unlocked androidboot.vbmeta.hash_alg=sha256 androidboot.vbmeta.size=6464 androidboot.vbmeta.digest=e8363c8a99b1a303ea6b221f04b07da5eb6e3962e8577e226f0fe8ae562bea37 androidboot.vbmeta.invalidate_on_error=yes androidboot.veritymode=enforcing.
+[00019552] g_sprd_vboot_cmdline is androidboot.vbmeta.device=PARTUUID=1.0 androidboot.vbmeta.avb_version=1.1 androidboot.vbmeta.device_state=unlocked androidboot.vbmeta.hash_alg=sha256 androidboot.vbmeta.size=14912 androidboot.vbmeta.digest=401ed66275408fab289eb7e7e4b2694fdbd3f2b1232a2ec0988006ead938cbb3androidboot.vbmeta.invalidate_on_error=yes androidboot.veritymode=enforcing.
+[00019585] set_root_of_trust succeeded.
+[00020237] set upgrade flag error
+[00020370] find_operator_and_regionmark() can't find nv info !
+[00020393] pass_chip_uid_to_tos()... sizeof(blocks)=8
+[00020401] blks:0x009161d1 0x0848cd09, result: 0x0 
+[00020405] uboot_set_rpmb_size: rpmb size 4194304
+[00020415] is_wr_rpmb_key rpmb key has been written
+[00020429] uboot_check_rpmb_key get rpmb package, call tos to check rpmb key 
+[00020435] uboot postload
+[00020436] not in calibration mode
+[00020438] enter mode charger, consume time: 19683ms, boot_reason: Charger connected
+[00020468] init log partition header success on 2 times bootup
+                                                                           [00000670] 
+
+
+U-Boot 2015.07-g407f675-dirty (Nov 15 2026 - 08:17:56 +0000)sharkl3
+
+[00000677] i2c0, sprd_i2c_init() freq=100000
+[00000682] 1 GiB
+[00000763] version read val is :2048
+[00000765] 		regu_ldo 000000009f09d388 (vddsim2) 2800 = 1200 +1600mv (trim=160 step=10000uv)
+[00000781] last shutdown flag ANA_REG_GLB_POR_OFF_FLAG:0x0
+[00000790] [LED] init led]sprd_sdhci_init: host version: 4
+[00000826] csd register(128 bit): d04f0132 8f5903ff ffffffef 8a400000 
+[00000881] mmc_init: 0, time 86
+[00000885]  (eMMC)i2c0, sprd_i2c_init() freq=100000
+[00000892] serial
+[00000894] serial
+[00000895] serial
+[00000899] bq2560x init
+[00000900] i2c4, sprd_i2c_init() freq=100000
+[00000903] i2c4, sprd_i2c_init() freq=100000
+[00000906] bq2560x register charge ops!
+[00000929] i2c4, sprd_i2c_init() freq=100000
+[00000932] bq2560x_read_reg reg=0xb, value=0x14
+[00000942] bq2560x_read_reg reg=0x0, value=0x17
+[00000949] bq2560x_read_reg reg=0x2, value=0xa2
+[00000956] bq2560x_read_reg reg=0x1, value=0x1a
+[00000962] eica status bat1
+[00000966] eica status bat1
+[00000968] [gpio keys] init!
+[00000970] 
+time is 1970.01.01_08:10:55
+
+[00000974] Hit any key to stop autoboot:  0 ANDROID: Booting slot_a
+[00000999] is_bat_low vbat_vol:4212,comp_vbat:3300
+[00001002] boot_cap:899
+[00001004] normal_temp_cap:899
+[00001005] boot_cap:899,normal_temp_cap:899,is_first_poweron =0,low_bat = 0
+[00001011] check_reboot_mode:get raw reg_rst_mode is 0
+[00001015] check_reboot_mode:get raw rst_mode is 20 and sysdump_flag is 0
+[00001021] hw watchdog int raw status 0x8
+[00001023] (sprd_dump): (write_sysdump_before_boot): Check dump info ......
+[00001115] (sprd_dump): (show_check_enable_status_result): ------------------	show_check_enable_status_result 	------------------ .
+[00001125] (sprd_dump): (show_check_enable_status_result): full_dump_enable : 0 .
+[00001132] (sprd_dump): (show_check_enable_status_result): mini_dump_enable : 1 .
+[00001138] (sprd_dump): (show_check_enable_status_result): full_dump_allow  : 0 .
+[00001144] (sprd_dump): (show_check_enable_status_result): mini_dump_allow  : 0 .
+[00001150] (sprd_dump): (show_check_enable_status_result): reset_mode       : (3)-(recovery) .
+[00001166] (sprd_dump): (write_sysdump_before_boot): is_partition_ok : 1 , mini_dump_allow : 0 .  !!!
+[00001174] (sprd_dump): (write_sysdump_before_boot): NO need minidump !!!
+[00001179] (sprd_dump): (write_sysdump_before_boot): is_partition_ok : 1 , full_dump_allow : 0 .  !!!
+[00001187] (sprd_dump): (write_sysdump_before_boot): NO need full  dump memory !!!
+[00001213]  get_lcs success, lcs is 5
+[00001216] enter boot mode 3
+[00001217] Watch Dog Trace: WDG_TimerStop
+[00001220] lcd start init time:1220ms
+[00001223] [sprdfb][of_parse_panel] panel: lcd_jd9365t_ctc_mipi_hd
+[00001228] [sprdfb][of_parse_panel] Can't get sprd,dual_dsi_en, set default value
+[00001234] [sprdfb][dsi_power_domain] dsi power on
+[00001238] [sprdfb][dsi_glb_enable] dsi global enable
+[00001241] [sprdfb][mipi_dsi_init] escape clk div = 5
+[00001245] [sprdfb][sprd_dsi_resume] dsi init OK
+[00001249] [sprdfb][mipi_dphy_configure] lanes : 4
+[00001252] [sprdfb][mipi_dphy_configure] freq : 691000
+[00001256] [sprdfb][sprd_dphy_resume] dphy init OK
+[00001425] get_id[0]=0
+[00001426] get_id[1]=0
+[00001427] get_id[2]=0
+[00001428] Set Dual Output LCD Bias Power!
+[00001431] i2c4, sprd_i2c_init() freq=400000
+[00001493] R:0x21, D:0x72; 
+[00001495] Error: Read ID register data error: [0]=0x21, [1]=0x00, [2]=0x00, [3]=0x00
+[00001506] [sprdfb][sprd_dphy_suspend] dphy uninit OK
+[00001510] [sprdfb][dsi_glb_disable] dsi global disable
+[00001514] [sprdfb][dsi_power_domain] dsi power off
+[00001518] [sprdfb][sprd_dsi_suspend] dsi uninit OK
+[00001521] [sprdfb][sprd_panel_probe] Try to attach panel 0x9365 failed, try next...
+[00001528] [sprdfb][of_parse_panel] panel: lcd_ft8006s_boe_mipi_hd
+[00001533] [sprdfb][of_parse_panel] Can't get sprd,dual_dsi_en, set default value
+[00001539] [sprdfb][dsi_power_domain] dsi power on
+[00001543] [sprdfb][dsi_glb_enable] dsi global enable
+[00001547] [sprdfb][mipi_dsi_init] escape clk div = 5
+[00001550] [sprdfb][sprd_dsi_resume] dsi init OK
+[00001554] [sprdfb][mipi_dphy_configure] lanes : 4
+[00001557] [sprdfb][mipi_dphy_configure] freq : 660000
+[00001562] [sprdfb][sprd_dphy_resume] dphy init OK
+[00001645] get_id[0]=0
+[00001646] get_id[1]=0
+[00001647] get_id[2]=0
+[00001648] Set Dual Output LCD Bias Power!
+[00001651] i2c4, sprd_i2c_init() freq=400000
+[00001716] R:0x21, D:0x21; 
+[00001718] 
+[00001718] i2c4, sprd_i2c_init() freq=400000
+[00001783] [sprdfb][of_parse_initdata] Use dcs write
+[00001786] [sprdfb][sprd_panel_probe] attach panel 0x8311 success
+[00001923] [sprdfb][dispc_clk_init] DPU_CORE_CLK = 384000000
+[00001928] [sprdfb][dispc_clk_init] DPI_CLK_SRC = 192000000
+[00001932] [sprdfb][dispc_clk_update] the actual dpi_clk = 96000000
+[00001937] [sprdfb][dpu_run] dpu run
+[00001939] [sprdfb][sprd_dispc_resume] dispc init OK
+[00001944] bmp_size = 3464192.
+[00001946] [sprdfb][get_bmp_base_from_dt] Failed to find heap@9 sub node
+[00001952] [sprdfb][logo_mem_init] can not found bmp_reserved node in dts, use malloc instead
+[00001959] [sprdfb][logo_mem_init] splashimage addr is 0x000000009f8f2120, fb size is 0x34dc00
+[00001966] logo memory init success.
+[00002008] temp_bmp->header.bit_count :24.
+[00002025] [sprdfb][lcd_enable] start flip
+[00002037] sprd backlight power on. pwm_index=1  brightness=25
+[00002042] uboot consume time:1290ms, lcd init consume:822ms, backlight on time:2042ms 
+[00002049] sprd_get_vboot_key(): Using hardcoded custom vboot key.
+[00002121] sprd_get_all_imgversion: ab_slot_flag is 0 
+[00002131] read  successed
+[00002135] sprd_get_all_imgversion: rpmb read blk 16382 successful 
+[00002140] invalid sprd imgversion magic 0 exp a50000a5 
+[00003277] avb_slot_verify.c:1411: DEBUG: avb_slot_verify() out_data is NULL
+[00003283] avb_slot_verify.c:1447: DEBUG: avb_slot_verify() alloc slot_data success!
+[00003289] avb_slot_verify.c:1471: DEBUG: avb_slot_verify() start load and verify vbmeta image
+[00003297] avb_slot_verify.c:690: DEBUG: Loading vbmeta struct from partition 'vbmeta_a'.
+[00003321] avb_vbmeta_image.c:207: ERROR: Hash does not match!
+[00003325] avb_slot_verify.c:756: ERROR: vbmeta_a: Error verifying vbmeta image: HASH_MISMATCH
+[00003346] avb_slot_verify.c:685: DEBUG: Loading vbmeta struct in footer from partition 'l_modem_a'.
+[00003377] avb_slot_verify.c:1245: DEBUG: load_and_verify_vbmeta() process success.
+[00003383] avb_slot_verify.c:1248: DEBUG: load_and_verify_vbmeta() goto out.
+[00003403] avb_slot_verify.c:685: DEBUG: Loading vbmeta struct in footer from partition 'l_ldsp_a'.
+[00003433] avb_slot_verify.c:1245: DEBUG: load_and_verify_vbmeta() process success.
+[00003439] avb_slot_verify.c:1248: DEBUG: load_and_verify_vbmeta() goto out.
+[00003459] avb_slot_verify.c:685: DEBUG: Loading vbmeta struct in footer from partition 'l_gdsp_a'.
+[00003489] avb_slot_verify.c:1245: DEBUG: load_and_verify_vbmeta() process success.
+[00003495] avb_slot_verify.c:1248: DEBUG: load_and_verify_vbmeta() goto out.
+[00003515] avb_slot_verify.c:685: DEBUG: Loading vbmeta struct in footer from partition 'pm_sys_a'.
+[00003545] avb_slot_verify.c:1245: DEBUG: load_and_verify_vbmeta() process success.
+[00003551] avb_slot_verify.c:1248: DEBUG: load_and_verify_vbmeta() goto out.
+[00003557] avb_slot_verify.c:1245: DEBUG: load_and_verify_vbmeta() process success.
+[00003563] avb_slot_verify.c:1248: DEBUG: load_and_verify_vbmeta() goto out.
+[00003569] avb_slot_verify.c:1591: DEBUG: avb_slot_verify() save slot_data to *out_data 
+[00003576] avb_slot_verify.c:1609: DEBUG: avb_slot_verify() avb slot verify OK!
+[00003582] g_sprd_vboot_cmdline is androidboot.vbmeta.device=PARTUUID=1.0 androidboot.vbmeta.avb_version=1.1 androidboot.vbmeta.device_state=unlocked androidboot.vbmeta.hash_alg=sha256 androidboot.vbmeta.size=6464 androidboot.vbmeta.digest=e8363c8a99b1a303ea6b221f04b07da5eb6e3962e8577e226f0fe8ae562bea37 androidboot.vbmeta.invalidate_on_error=yes androidboot.veritymode=enforcing.
+[00003614] g_sprd_vboot_cmdline is androidboot.vbmeta.device=PARTUUID=1.0 androidboot.vbmeta.avb_version=1.1 androidboot.vbmeta.device_state=unlocked androidboot.vbmeta.hash_alg=sha256 androidboot.vbmeta.size=14912 androidboot.vbmeta.digest=401ed66275408fab289eb7e7e4b2694fdbd3f2b1232a2ec0988006ead938cbb3androidboot.vbmeta.invalidate_on_error=yes androidboot.veritymode=enforcing.
+[00003648] set_root_of_trust succeeded.
+[00003662] Error!parser_vendor_boot_image_header_v4(): vendor ramdisk table size should not be zero
+[00003670] Error!boot_img_offset_v4(): parser vendor boot image header_v4 fail!
+[00003690] ANDROID: Booting slot_a
+[00003695]  get_lcs success, lcs is 5
+[00003697] enter boot mode 4
+[00003699] Watch Dog Trace: WDG_TimerStop
+[00003702] lcd start init time:3702ms
+[00003740] temp_bmp->header.bit_count :24.
+[00003753] [sprdfb][lcd_enable] start flip
+[00003762] sprd backlight power on. pwm_index=1  brightness=25
+[00003767] uboot consume time:3015ms, lcd init consume:65ms, backlight on time:3767ms 
+[00004457] musb-hdrc: peripheral reset irq lost!
+[00017021] Error!common_raw_write(): write size(0x4000000 + 0x0) overflow the total partition size(0x0)
+[00017029] Error!_fb_download_image(): write boot size 0x4000000 fail
+[00017034] Error!fb_cmd_flash(): image write error!
+[00052274] sprd_fb_secure_verify(): name: splloader enter
+[00052286] sprd_get_hash_key(): imghdr->cert_size =596
+[00061288] boot count 2
+[00061297] bootup init log success on 173 times                                                                                                                                                                                                                                                                                                                                            
