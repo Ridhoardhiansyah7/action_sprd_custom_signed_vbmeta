@@ -24,7 +24,7 @@ jobs:
           sudo chmod +x /usr/local/bin/avbtool
           avbtool version
 
-      - name: Compile source
+      - name: Compile sources
         run: |
           # Compile patcher tools
           gcc "${{ github.workspace }}/src/patcher/uboot_patcher.c" -o "${{ github.workspace }}/uboot_patcher" -lm
@@ -35,6 +35,9 @@ jobs:
           # Compile bypass tools
           gcc "${{ github.workspace }}/src/tools/Patch-Pre-Verification/bsp_sign_fxxker_for_uboot.c" -o "${{ github.workspace }}/bsp_sign_fxxker_for_uboot" -lm
           gcc "${{ github.workspace }}/src/tools/Patch-Pre-Verification/bsp_sign_fxxker.c" -o "${{ github.workspace }}/bsp_sign_fxxker" -lm
+          gcc "${{ github.workspace }}/src/tools/unisoc_secure_boot_bypass/chsize.c" -o "${{ github.workspace }}/chsize" -lm
+
+
 
       - name: Run patch UBoot
         run: |
@@ -101,6 +104,7 @@ jobs:
           "${{ github.workspace }}/uboot_patcher" "$STOCK_UBOOT" "$UBOOT_PATCHED" "$STOCK_CERT_PUBKEY" "$YOUR_PUBKEY"
 
           # Run bypass tool
+          python3 "${{ github.workspace }}/src/tools/unisoc_secure_boot_bypass/get_patch.py" "$STOCK_SML" "$UBOOT_PATCHED"
           "${{ github.workspace }}/bsp_sign_fxxker" "$STOCK_SML" "$UBOOT_PATCHED" "$UBOOT_PATCHED_SIGN"
 
           # Save to GITHUB_ENV
