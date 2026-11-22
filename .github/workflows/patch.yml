@@ -105,7 +105,7 @@ jobs:
 
           # Run bypass tool
           python3 "${{ github.workspace }}/src/tools/unisoc_secure_boot_bypass/get_patch.py" "$STOCK_SML" "$UBOOT_PATCHED"
-          "${{ github.workspace }}/bsp_sign_fxxker" "$STOCK_SML" "$UBOOT_PATCHED" "$UBOOT_PATCHED_SIGN"
+          "${{ github.workspace }}/bsp_sign_fxxker_for_uboot" "$STOCK_SML" "$UBOOT_PATCHED" "$UBOOT_PATCHED_SIGN"
 
           # Save to GITHUB_ENV
           echo "CUSTOM_4096_VBMETA_KEY=$CUSTOM_4096_VBMETA_KEY" >> "$GITHUB_ENV"
