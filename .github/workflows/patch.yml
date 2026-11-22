@@ -37,7 +37,7 @@ jobs:
 
       - name: Run patch UBoot
         run: |
-
+        
           # Single source of truth for signing VBMeta & patching U-Boot
           CUSTOM_4096_VBMETA_KEY="${{ github.workspace }}/prebuilt/rsa4096_vbmeta.pem"
 
@@ -92,6 +92,7 @@ jobs:
           # 2. Always use /prebuilt/rsa4096_vbmeta.pem pubkey as new uboot cert pubkey
           avbtool extract_public_key --key "$CUSTOM_4096_VBMETA_KEY" --output /tmp/custom_pubkey.bin
           YOUR_PUBKEY=$(sha256sum /tmp/custom_pubkey.bin | awk '{print $1}')
+          EXPECTED_PUBKEY_SHA1=$(sha1sum /tmp/custom_pubkey.bin | awk '{print $1}')
           echo "Derived YOUR_PUBKEY SHA-256 from prebuilt .pem: ${YOUR_PUBKEY}"
 
           # Run patcher tool
@@ -99,12 +100,11 @@ jobs:
 
           # Save to GITHUB_ENV
           echo "CUSTOM_4096_VBMETA_KEY=$CUSTOM_4096_VBMETA_KEY" >> "$GITHUB_ENV"
-          echo "EXPECTED_PUBKEY_HASH=$YOUR_PUBKEY" >> "$GITHUB_ENV"
+          echo "EXPECTED_PUBKEY_SHA1=$EXPECTED_PUBKEY_SHA1" >> "$GITHUB_ENV"
           echo "UBOOT_FILE_RES=$UBOOT_PATCHED" >> "$GITHUB_ENV"
 
       - name: Run patch VBMeta
         run: |
-
           # Stock vbmeta
           STOCK_VBMETA="${{ github.workspace }}/firmware/vbmeta-sign.bin"
 
@@ -119,31 +119,35 @@ jobs:
             exit 1
           fi
 
-          # Remove 'python' before avbtool make_vbmeta_image, remove all --chain_partition, and use --key to CUSTOM_4096_VBMETA_KEY(/prebuilt/rsa4096_vbmeta.pem)
-          python3 -c '
+          # Remove 'python' before avbtool make_vbmeta_image, remove all --chain_partition, and point --key to CUSTOM_4096_VBMETA_KEY
+          python3 - << 'EOF'
           import os, re
+
           with open("sign_vbmeta.sh", "r") as f:
               content = f.read()
+
+          key_path = os.environ["CUSTOM_4096_VBMETA_KEY"]
           content = re.sub(r"\bpython3?\s+(avbtool\s+make_vbmeta_image)", r"\1", content)
-          content = re.sub(r"\s*--chain_partition\s+\S+(?:\s*\\\n)?", " ", content)
+          content = re.sub(r"\s*--chain_partition(?:\s+|=)\S+(?:\s*\\\n)?", " ", content)
           content = re.sub(r"\\\s*", " ", content)
-          content = re.sub(r"--key\s+\S+", f"--key \"{os.environ[\"CUSTOM_4096_VBMETA_KEY\"]}\"", content)
+          content = re.sub(r"--key\s+\S+", f'--key "{key_path}"', content)
           content = re.sub(r"\s+", " ", content)
+
           with open("sign_vbmeta.sh", "w") as f:
               f.write(content.strip() + "\n")
-          '
+          EOF
 
-          # show sign_vbmeta.sh script in log and sign it
+          # Show sign_vbmeta.sh script in log and run it
           cat sign_vbmeta.sh
           bash sign_vbmeta.sh
 
           # Automatic verification that VBMeta is signed by the exact same key as U-Boot
-          VBMETA_PUBKEY_HASH=$(avbtool info_image --image "$VBMETA_PATCHED_SIGN" | awk '/Public key \(sha1\):/{getline} /Public key \(sha256\):/{print $3}')
-          if [ -n "$VBMETA_PUBKEY_HASH" ] && [ "${VBMETA_PUBKEY_HASH,,}" != "${EXPECTED_PUBKEY_HASH,,}" ]; then
-            echo "::error::Key mismatch! U-Boot=$EXPECTED_PUBKEY_HASH vs VBMeta=$VBMETA_PUBKEY_HASH"
+          VBMETA_PUBKEY_SHA1=$(avbtool info_image --image "$VBMETA_PATCHED_SIGN" | awk '/Public key \(sha1\):/{print $4}')
+          if [ -z "$VBMETA_PUBKEY_SHA1" ] || [ "${VBMETA_PUBKEY_SHA1,,}" != "${EXPECTED_PUBKEY_SHA1,,}" ]; then
+            echo "::error::Key mismatch! Expected SHA-1=$EXPECTED_PUBKEY_SHA1 vs VBMeta SHA-1=$VBMETA_PUBKEY_SHA1"
             exit 1
           fi
-          echo "Verified: U-Boot and VBMeta use the exact same key ($EXPECTED_PUBKEY_HASH)"
+          echo "Verified: U-Boot and VBMeta use the exact same key (SHA-1: $EXPECTED_PUBKEY_SHA1)"
 
           # Run padding.py to add SPRD DHTB header to vbmeta
           python3 padding.py
