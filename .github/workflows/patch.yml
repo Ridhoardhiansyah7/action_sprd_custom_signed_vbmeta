@@ -48,7 +48,7 @@ jobs:
 
           # Intermediate & Final Output
           UBOOT_STRIPPED="${{ github.workspace }}/u-boot-stripped.bin"
-          UBOOT_PATCHED_RAW="${{ github.workspace }}/u-boot-patched-raw.bin"
+          UBOOT_BYPASSED="${{ github.workspace }}/u-boot-bypassed.bin"
           UBOOT_PATCHED="${{ github.workspace }}/u-boot-patched-sign.bin"
 
           # Check required files
@@ -120,11 +120,42 @@ jobs:
           print(f"Stripped U-Boot: {len(data)} bytes -> {stripped_size} bytes (mImgSize=0x{img_size:x})")
           EOF
 
-          # 4. Patch cert_key in the stripped U-Boot payload
-          "${{ github.workspace }}/uboot_patcher" "$UBOOT_STRIPPED" "$UBOOT_PATCHED_RAW" "$STOCK_CERT_PUBKEY" "$YOUR_PUBKEY"
+          # 4. Bypass pre-verification & attach sechdr+cert using stock SML FIRST
+          "${{ github.workspace }}/bsp_sign_fxxker_for_uboot" "$STOCK_SML" "$UBOOT_STRIPPED" "$UBOOT_BYPASSED"
 
-          # 5. Bypass pre-verification & append forged signature menggunakan stock SML
-          "${{ github.workspace }}/bsp_sign_fxxker_for_uboot" "$STOCK_SML" "$UBOOT_PATCHED_RAW" "$UBOOT_PATCHED"
+          # 5. Ambil 32-byte cert_key yang terpasang di blok cert u-boot-bypassed.bin, lalu patch dengan uboot_patcher
+          BYPASSED_OLD_KEY=$(python3 - "$STOCK_UBOOT" "$UBOOT_BYPASSED" "$STOCK_CERT_PUBKEY" << 'EOF'
+          import struct, sys
+
+          with open(sys.argv[1], "rb") as f:
+              stock_data = f.read()
+          with open(sys.argv[2], "rb") as f:
+              bypassed_data = f.read()
+
+          stock_key = bytes.fromhex(sys.argv[3])
+          img_size = struct.unpack_from("<I", stock_data, 0x30)[0]
+          sechdr_pos = 512 + img_size
+
+          key_pos = stock_data.find(stock_key)
+          if key_pos == -1 or key_pos < sechdr_pos:
+              sys.exit(1)
+
+          rel_offset = key_pos - sechdr_pos
+          target_pos = sechdr_pos + rel_offset
+          if target_pos + 32 > len(bypassed_data):
+              sys.exit(1)
+
+          print(bypassed_data[target_pos:target_pos + 32].hex())
+          EOF
+          )
+
+          if [ -z "$BYPASSED_OLD_KEY" ]; then
+            echo "::error::Gagal menemukan posisi cert_key di dalam blok cert U-Boot!"
+            exit 1
+          fi
+          echo "Detected cert_key in bypassed U-Boot cert block: ${BYPASSED_OLD_KEY}"
+
+          "${{ github.workspace }}/uboot_patcher" "$UBOOT_BYPASSED" "$UBOOT_PATCHED" "$BYPASSED_OLD_KEY" "$YOUR_PUBKEY"
 
           # Save to GITHUB_ENV
           echo "CUSTOM_4096_VBMETA_KEY=$CUSTOM_4096_VBMETA_KEY" >> "$GITHUB_ENV"
