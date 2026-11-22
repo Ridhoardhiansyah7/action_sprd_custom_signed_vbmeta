@@ -90,13 +90,13 @@ jobs:
             echo "Using uboot cert pubkey from input: ${STOCK_CERT_PUBKEY}"
           fi
 
-          # 2. Always use /prebuilt/rsa4096_vbmeta.pem pubkey as new uboot cert pubkey
+          # 2. Extract SHA-256 & SHA-1 from /prebuilt/rsa4096_vbmeta.pem
           avbtool extract_public_key --key "$CUSTOM_4096_VBMETA_KEY" --output /tmp/custom_pubkey.bin
           YOUR_PUBKEY=$(sha256sum /tmp/custom_pubkey.bin | awk '{print $1}')
           EXPECTED_PUBKEY_SHA1=$(sha1sum /tmp/custom_pubkey.bin | awk '{print $1}')
           echo "Derived YOUR_PUBKEY SHA-256 from prebuilt .pem: ${YOUR_PUBKEY}"
 
-          # 3. Strip cert/signature from u-boot-sign.bin (only 512B DHTB header + mImgSize payload)
+          # 3. Strip cert/signature from u-boot-sign.bin (leave 0x200 sys_img_header + mImgSize)
           python3 - "$STOCK_UBOOT" "$UBOOT_STRIPPED" << 'EOF'
           import struct, sys
 
@@ -108,10 +108,10 @@ jobs:
               sys.exit(1)
 
           img_size = struct.unpack_from("<I", data, 0x30)[0]
-          stripped_size = 512 + img_size
+          stripped_size = 0x200 + img_size
 
           if len(data) < stripped_size:
-              print(f"::error::The size of u-boot-sign.bin ({len(data)}) is less than 512 + mImgSize ({stripped_size})!")
+              print(f"::error::File size ({len(data)}) < 0x200 + mImgSize ({stripped_size})!")
               sys.exit(1)
 
           with open(sys.argv[2], "wb") as f:
@@ -120,42 +120,47 @@ jobs:
           print(f"Stripped U-Boot: {len(data)} bytes -> {stripped_size} bytes (mImgSize=0x{img_size:x})")
           EOF
 
-          # 4. Bypass pre-verification & attach sechdr+cert using stock SML FIRST
+          # 4. Run bsp_sign_fxxker_for_uboot first to attach valid sechdr + cert from SML
           "${{ github.workspace }}/bsp_sign_fxxker_for_uboot" "$STOCK_SML" "$UBOOT_STRIPPED" "$UBOOT_BYPASSED"
 
-          # 5. Ambil 32-byte cert_key yang terpasang di blok cert u-boot-bypassed.bin, lalu patch dengan uboot_patcher
-          BYPASSED_OLD_KEY=$(python3 - "$STOCK_UBOOT" "$UBOOT_BYPASSED" "$STOCK_CERT_PUBKEY" << 'EOF'
+          # 5. Locate exact cert_key inside u-boot-bypassed.bin's cert block and patch it with uboot_patcher
+          TARGET_OLD_KEY=$(python3 - "$UBOOT_BYPASSED" "$STOCK_CERT_PUBKEY" << 'EOF'
           import struct, sys
 
           with open(sys.argv[1], "rb") as f:
-              stock_data = f.read()
-          with open(sys.argv[2], "rb") as f:
-              bypassed_data = f.read()
+              data = f.read()
 
-          stock_key = bytes.fromhex(sys.argv[3])
-          img_size = struct.unpack_from("<I", stock_data, 0x30)[0]
-          sechdr_pos = 512 + img_size
+          stock_key = bytes.fromhex(sys.argv[2])
+          img_size = struct.unpack_from("<I", data, 0x30)[0]
+          sechdr_offset = 0x200 + img_size
 
-          key_pos = stock_data.find(stock_key)
-          if key_pos == -1 or key_pos < sechdr_pos:
-              sys.exit(1)
+          # Cek langsung apakah STOCK_CERT_PUBKEY ada di dalam blok sechdr/cert u-boot-bypassed.bin
+          pos = data.find(stock_key, sechdr_offset)
+          if pos != -1:
+              sys.stderr.write(f"Found STOCK_CERT_PUBKEY directly at offset 0x{pos:x}\n")
+              print(stock_key.hex())
+              sys.exit(0)
 
-          rel_offset = key_pos - sechdr_pos
-          target_pos = sechdr_pos + rel_offset
-          if target_pos + 32 > len(bypassed_data):
-              sys.exit(1)
+          # Fallback: baca cert_offset dari sprdsignedimageheader (+0x1c) dan ambil hash_data (+0x208) di sprd_key_cert
+          if sechdr_offset + 0x60 <= len(data):
+              cert_offset = struct.unpack_from("<Q", data, sechdr_offset + 0x1c)[0]
+              cert_key_pos = cert_offset + 0x208
+              if cert_key_pos + 32 <= len(data):
+                  detected = data[cert_key_pos:cert_key_pos + 32]
+                  sys.stderr.write(f"STOCK_CERT_PUBKEY not found directly; using cert_key at 0x{cert_key_pos:x}: {detected.hex()}\n")
+                  print(detected.hex())
+                  sys.exit(0)
 
-          print(bypassed_data[target_pos:target_pos + 32].hex())
+          sys.exit(1)
           EOF
           )
 
-          if [ -z "$BYPASSED_OLD_KEY" ]; then
-            echo "::error::Gagal menemukan posisi cert_key di dalam blok cert U-Boot!"
+          if [ -z "$TARGET_OLD_KEY" ]; then
+            echo "::error::Failed to locate cert_key in u-boot-bypassed.bin!"
             exit 1
           fi
-          echo "Detected cert_key in bypassed U-Boot cert block: ${BYPASSED_OLD_KEY}"
 
-          "${{ github.workspace }}/uboot_patcher" "$UBOOT_BYPASSED" "$UBOOT_PATCHED" "$BYPASSED_OLD_KEY" "$YOUR_PUBKEY"
+          "${{ github.workspace }}/uboot_patcher" "$UBOOT_BYPASSED" "$UBOOT_PATCHED" "$TARGET_OLD_KEY" "$YOUR_PUBKEY"
 
           # Save to GITHUB_ENV
           echo "CUSTOM_4096_VBMETA_KEY=$CUSTOM_4096_VBMETA_KEY" >> "$GITHUB_ENV"
