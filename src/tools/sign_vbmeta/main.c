@@ -8,6 +8,19 @@
 #define AVB_MAGIC_LEN 4
 #define AVB_RELEASE_STRING_SIZE 48
 
+// Generic AVB descriptor header, common to EVERY descriptor type
+// (property, hash, hashtree, kernel cmdline, chain partition).
+typedef struct AvbDescriptor {
+    uint64_t tag;
+    uint64_t num_bytes_following;
+} AvbDescriptor;
+
+#define AVB_DESCRIPTOR_TAG_PROPERTY        0
+#define AVB_DESCRIPTOR_TAG_HASHTREE        1
+#define AVB_DESCRIPTOR_TAG_HASH            2
+#define AVB_DESCRIPTOR_TAG_KERNEL_CMDLINE  3
+#define AVB_DESCRIPTOR_TAG_CHAIN_PARTITION 4
+
 typedef struct AvbVBMetaImageHeader {
     uint8_t magic[AVB_MAGIC_LEN];
     uint32_t required_libavb_version_major;
@@ -99,36 +112,83 @@ int main(int argc, char* argv[]) {
     if (algorithm_type < 1 || algorithm_type > 6) return 1;
     int algorithm = 1024 * (int)pow(2, algorithm_type < 4 ? algorithm_type : (algorithm_type - 3));
     fprintf(fo, "python avbtool make_vbmeta_image --key rsa%d_vbmeta.pem --algorithm SHA%d_RSA%d \\\n", algorithm, rsa, algorithm);
-    AvbChainPartitionDescriptor* chainheader = (AvbChainPartitionDescriptor*)(buffer + sizeof(AvbVBMetaImageHeader) + reverse_uint64(vbheader->authentication_data_block_size));
-    uint64_t tag = reverse_uint64(chainheader->tag);
-    while (1)
-    {
-        uint32_t rollback_index_location = reverse_uint32(chainheader->rollback_index_location);
-        uint32_t partition_name_len = reverse_uint32(chainheader->partition_name_len);
-        uint32_t public_key_len = reverse_uint32(chainheader->public_key_len);
-        char* name = (char*)malloc(partition_name_len + 1);
-        if (name == 0) return 1;
-        memcpy(name, (unsigned char*)chainheader + sizeof(AvbChainPartitionDescriptor), partition_name_len);
-        name[partition_name_len] = '\0';
-        char* key_path = (char*)malloc(partition_name_len + 64);
-        if (key_path == 0) return 1;
-        sprintf(key_path, "rsa%d_%s_pub.bin", algorithm, name);
-        printf("extracted rsa%d_%s_pub.bin\n", algorithm, name);
-        FILE* key_file = fopen(key_path, "wb");
-        if (key_file == NULL) {
-            fprintf(stderr, "Cannot create file\n");
-            return 0;
-        }
-        fwrite((unsigned char*)chainheader + sizeof(AvbChainPartitionDescriptor) + partition_name_len, 1, public_key_len, key_file);
-        fclose(key_file);
-        fprintf(fo, "--chain_partition %s:%u:keys/%s \\\n", name, rollback_index_location, key_path);
 
-        uint32_t offset = ((sizeof(AvbChainPartitionDescriptor) + partition_name_len + public_key_len + 7) & 0xFFFFFFF8);
-        chainheader = (AvbChainPartitionDescriptor*)((unsigned char*)chainheader + offset);
-        free(name);
-        free(key_path);
-        if (tag != reverse_uint64(chainheader->tag)) break;
+    // Walk the descriptor list generically: every descriptor starts with the
+    // same 16-byte [tag][num_bytes_following] header, so this is the only
+    // reliable way to know how many bytes to skip for each entry, whatever
+    // its type is (property, hash, hashtree, kernel cmdline, chain partition).
+    // avbtool normally writes Property descriptors BEFORE Chain Partition
+    // descriptors, so the original "assume everything is a chain partition
+    // until the tag changes" logic misparsed property entries as corrupted
+    // chain partitions. This version switches on the real tag instead.
+    unsigned char* desc_ptr = buffer + sizeof(AvbVBMetaImageHeader) + reverse_uint64(vbheader->authentication_data_block_size);
+    unsigned char* desc_end = desc_ptr + reverse_uint64(vbheader->descriptors_size);
+
+    while (desc_ptr < desc_end) {
+        AvbDescriptor* generic = (AvbDescriptor*)desc_ptr;
+        uint64_t desc_tag = reverse_uint64(generic->tag);
+        uint64_t num_bytes_following = reverse_uint64(generic->num_bytes_following);
+
+        if (desc_tag == AVB_DESCRIPTOR_TAG_PROPERTY) {
+            // Layout: [AvbDescriptor][key_num_bytes][value_num_bytes][key]\0[value]\0
+            uint64_t key_len = reverse_uint64(*(uint64_t*)(desc_ptr + sizeof(AvbDescriptor)));
+            uint64_t val_len = reverse_uint64(*(uint64_t*)(desc_ptr + sizeof(AvbDescriptor) + 8));
+            unsigned char* key_bytes = desc_ptr + sizeof(AvbDescriptor) + 16;
+            unsigned char* val_bytes = key_bytes + key_len + 1; // +1 skips the NUL after the key
+
+            char* key = (char*)malloc(key_len + 1);
+            char* val = (char*)malloc(val_len + 1);
+            if (!key || !val) return 1;
+            memcpy(key, key_bytes, key_len);
+            key[key_len] = '\0';
+            memcpy(val, val_bytes, val_len);
+            val[val_len] = '\0';
+
+            fprintf(fo, "--prop %s:%s \\\n", key, val);
+            printf("found property %s = %s\n", key, val);
+            free(key);
+            free(val);
+        }
+        else if (desc_tag == AVB_DESCRIPTOR_TAG_CHAIN_PARTITION) {
+            AvbChainPartitionDescriptor* chainheader = (AvbChainPartitionDescriptor*)desc_ptr;
+            uint32_t rollback_index_location = reverse_uint32(chainheader->rollback_index_location);
+            uint32_t partition_name_len = reverse_uint32(chainheader->partition_name_len);
+            uint32_t public_key_len = reverse_uint32(chainheader->public_key_len);
+
+            char* name = (char*)malloc(partition_name_len + 1);
+            if (name == 0) return 1;
+            memcpy(name, (unsigned char*)chainheader + sizeof(AvbChainPartitionDescriptor), partition_name_len);
+            name[partition_name_len] = '\0';
+
+            char* key_path = (char*)malloc(partition_name_len + 64);
+            if (key_path == 0) return 1;
+            sprintf(key_path, "rsa%d_%s_pub.bin", algorithm, name);
+            printf("extracted rsa%d_%s_pub.bin\n", algorithm, name);
+
+            FILE* key_file = fopen(key_path, "wb");
+            if (key_file == NULL) {
+                fprintf(stderr, "Cannot create file\n");
+                return 0;
+            }
+            fwrite((unsigned char*)chainheader + sizeof(AvbChainPartitionDescriptor) + partition_name_len, 1, public_key_len, key_file);
+            fclose(key_file);
+            fprintf(fo, "--chain_partition %s:%u:keys/%s \\\n", name, rollback_index_location, key_path);
+
+            free(name);
+            free(key_path);
+        }
+        else {
+            // Hash / Hashtree / Kernel cmdline descriptors: not needed to
+            // rebuild the signing command, just skip over them.
+            printf("skipping descriptor tag %llu (%llu bytes)\n",
+                (unsigned long long)desc_tag, (unsigned long long)num_bytes_following);
+        }
+
+        uint64_t advance = sizeof(AvbDescriptor) + num_bytes_following;
+        advance = (advance + 7) & ~((uint64_t)7); // defensive 8-byte alignment
+        desc_ptr += advance;
     }
+
     int padding = 0x1000;
     const char* script_path = "padding.py";
     FILE* script_file = fopen(script_path, "wb");
